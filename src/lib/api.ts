@@ -1,4 +1,7 @@
-export const API_BASE_URL: string = "https://bc7bcdb800dc0b.app.lhr.life/api";
+// Elen-k Health OS — API service layer.
+// The frontend communicates with the engine via a localhost.run tunnel.
+
+export const API_BASE_URL: string = "https://4b10eda0a9a8b2.app.lhr.life/api";
 
 export const ENDPOINTS = {
   discover: `${API_BASE_URL}/discover`,
@@ -9,7 +12,7 @@ export type Domain = "physics_all" | "biology" | "drug" | "chemistry" | "finance
 
 export interface DiscoverRequest {
   domain: Domain;
-  data: string;
+  data: string; // raw JSON or CSV payload
   format: "json" | "csv";
 }
 
@@ -20,12 +23,16 @@ export interface DiscoverResponse {
   runtime_ms?: number;
 }
 
-export async function checkHealth(): Promise<boolean> {
+export async function checkHealth(timeoutMs = 2500): Promise<boolean> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(ENDPOINTS.health);
+    const res = await fetch(ENDPOINTS.health, { signal: ctrl.signal });
     return res.ok;
   } catch {
     return false;
+  } finally {
+    clearTimeout(t);
   }
 }
 
@@ -36,9 +43,10 @@ export async function discover(req: DiscoverRequest): Promise<DiscoverResponse> 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error("API error");
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return (await res.json()) as DiscoverResponse;
-  } catch {
+  } catch (err) {
+    // اگر بک‌اند در دسترس نبود، یک پاسخ ساختگی برای نمایش دمو برمی‌گردانیم
     await new Promise((r) => setTimeout(r, 1500));
     return {
       engine: "DemoEngine (Backend Offline)",
