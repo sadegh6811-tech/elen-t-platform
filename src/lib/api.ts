@@ -1,8 +1,4 @@
-// Elen-k Health OS — API service layer.
-// The frontend communicates with the API Gateway on Railway.
-// The API Gateway then forwards requests to the engine on the mobile device.
-
-export const API_BASE_URL: string = "https://web-production-27f4b491.up.railway.app/api";
+export const API_BASE_URL: string = "https://bc7bcdb800dc0b.app.lhr.life/api";
 
 export const ENDPOINTS = {
   discover: `${API_BASE_URL}/discover`,
@@ -13,7 +9,7 @@ export type Domain = "physics_all" | "biology" | "drug" | "chemistry" | "finance
 
 export interface DiscoverRequest {
   domain: Domain;
-  data: string; // raw JSON or CSV payload
+  data: string;
   format: "json" | "csv";
 }
 
@@ -24,16 +20,12 @@ export interface DiscoverResponse {
   runtime_ms?: number;
 }
 
-export async function checkHealth(timeoutMs = 2500): Promise<boolean> {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+export async function checkHealth(): Promise<boolean> {
   try {
-    const res = await fetch(ENDPOINTS.health, { signal: ctrl.signal });
+    const res = await fetch(ENDPOINTS.health);
     return res.ok;
   } catch {
     return false;
-  } finally {
-    clearTimeout(t);
   }
 }
 
@@ -44,10 +36,9 @@ export async function discover(req: DiscoverRequest): Promise<DiscoverResponse> 
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(req),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error("API error");
     return (await res.json()) as DiscoverResponse;
-  } catch (err) {
-    // اگر بک‌اند در دسترس نبود، یک پاسخ ساختگی برای نمایش دمو برمی‌گردانیم
+  } catch {
     await new Promise((r) => setTimeout(r, 1500));
     return {
       engine: "DemoEngine (Backend Offline)",
