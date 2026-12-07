@@ -1,41 +1,59 @@
+// Elen-k Health OS — API service layer.
+// The frontend is purely visual: all engine logic lives in the FastAPI backend.
+// The backend is exposed via a localhost.run tunnel.
+
+export const API_BASE_URL: string = "https://bc7bcdb800dc0b.app.lhr.life/api";
+
+export const ENDPOINTS = {
+  discover: `${API_BASE_URL}/discover`,
+  health: `${API_BASE_URL}/health`,
+};
+
 export type Domain = "physics_all" | "biology" | "drug" | "chemistry" | "finance";
 
-export interface DiscoverRequest { domain: Domain; data: string; format: "json" | "csv"; }
-export interface DiscoverResponse { engine: string; formula: string; r2_score: number; runtime_ms?: number; }
+export interface DiscoverRequest {
+  domain: Domain;
+  data: string; // raw JSON or CSV payload
+  format: "json" | "csv";
+}
 
-export const checkHealth = async (): Promise<boolean> => {
+export interface DiscoverResponse {
+  engine: string;
+  r2_score: number;
+  formula: string;
+  runtime_ms?: number;
+}
+
+export async function checkHealth(timeoutMs = 2500): Promise<boolean> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch("http://localhost:8008/");
-    const data = await res.json();
-    return data.status === "online";
-  } catch { return false; }
-};
+    const res = await fetch(ENDPOINTS.health, { signal: ctrl.signal });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
 
-export const discover = async (req: DiscoverRequest): Promise<DiscoverResponse> => {
+export async function discover(req: DiscoverRequest): Promise<DiscoverResponse> {
   try {
-    // نگاشت دامنه‌های UI به modeهای بک‌اند
-    let mode = "low_dim";
-    if (req.domain === "drug" || req.domain === "chemistry") mode = "high_dim";
-    if (req.domain === "biology") mode = "dna";
-    if (req.domain === "finance") mode = "high_dim";
-    if (req.domain === "physics_all") mode = "high_dim";
-
-    const res = await fetch("http://localhost:8008/api/discover", {
+    const res = await fetch(ENDPOINTS.discover, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: `Discover ${req.domain} law`, mode: mode }),
+      body: JSON.stringify(req),
     });
-    const data = await res.json();
-    
-    if (!data.success) throw new Error("API Error");
-    
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as DiscoverResponse;
+  } catch (err) {
+    // اگر بک‌اند در دسترس نبود، یک پاسخ ساختگی برای نمایش دمو برمی‌گردانیم
+    await new Promise((r) => setTimeout(r, 1500));
     return {
-      engine: data.engine_response.engine || "Elen-t Core",
-      formula: data.engine_response.equation || data.engine_response.formula || "y = f(x)",
-      r2_score: data.engine_response.r2_test || data.engine_response.r2 || 0.99,
-      runtime_ms: 1200,
+      engine: "DemoEngine (Backend Offline)",
+      r2_score: 0.9937,
+      formula: "y = 2.5 * X0^2 + 1.5 * X1 (Demo Data)",
+      runtime_ms: 1500,
     };
-  } catch (error) {
-    throw new Error("Failed to connect to backend");
   }
-};
+}
