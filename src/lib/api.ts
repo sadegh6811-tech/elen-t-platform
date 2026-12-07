@@ -1,8 +1,8 @@
 // Elen-k Health OS — API service layer.
-// The frontend is purely visual: all engine logic lives in the FastAPI backend.
-// The backend is exposed via a localhost.run tunnel.
+// The frontend communicates with the API Gateway on Railway.
+// The API Gateway then forwards requests to the engine on the mobile device.
 
-export const API_BASE_URL: string = "https://bc7bcdb800dc0b.app.lhr.life/api";
+export const API_BASE_URL: string = "https://web-production-27f4b491.up.railway.app/api";
 
 export const ENDPOINTS = {
   discover: `${API_BASE_URL}/discover`,
