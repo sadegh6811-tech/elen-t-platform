@@ -108,3 +108,22 @@ Elen-k Health OS is distributed under the MIT license.
 - **Repository:** https://github.com/sadegh6811-tech/elen-t8888
 - **Live Demo:** https://elen-k56.vercel.app
 - **Documentation:** `README.md`
+
+# State of the field
+
+Several open-source tools exist for scientific law discovery, but each has significant limitations:
+
+- **PySR (Cranmer, 2020):** A popular symbolic regression library, but it is Python-only and lacks a graphical interface.
+- **SINDy (Brunton, 2016):** A powerful method for discovering dynamical systems, but it requires time-series data.
+- **AI Feynman (Udrescu & Tegmark, 2020):** Excellent for physics equations, but limited to low-dimensional data.
+- **XGBoost / Random Forest:** High predictive accuracy, but black-box models that cannot produce interpretable equations.
+
+Elen-k Health OS addresses these limitations by providing a web-based interface, supporting both low and high-dimensional data, and integrating 3D visualization. **Elen-k is the only platform that combines symbolic regression with a bilingual web interface and mobile compatibility.**
+
+# Research impact statement
+
+Elen-k Health OS has the potential to significantly impact the scientific community by:
+
+1. **Democratizing scientific discovery:** Researchers in resource-constrained environments can now access a powerful law-discovery engine via a mobile-friendly web interface.
+2. **Accelerating drug discovery:** The platform's ability to discover interpretable laws from high-dimensional drug data (up to 1024D) can accelerate the identification of promising drug candidates.
+3. **Improving clinical decision-making:** The White-Box equations produced by the platform can be audited by physicians and regulators (e.g., FDA), enabling safer and more transparent clinical decisions.
